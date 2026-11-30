@@ -50,7 +50,7 @@ button:disabled { cursor: default; }
 .brand-mark i:nth-child(2) { width: 18px; height: 10px; left: 0; top: 14px; transform: rotate(-22deg); background: #83ad59; }
 .brand-mark i:nth-child(3) { width: 18px; height: 10px; right: 0; top: 14px; transform: rotate(22deg); background: #9bbe67; }
 .brand-copy h1 { margin: 0; font-size: 21px; line-height: 1.15; letter-spacing: .1em; }
-.brand-copy span { display: block; margin-top: 4px; color: var(--ink-soft); font: 700 8px/1.2 Consolas, monospace; letter-spacing: .18em; }
+.brand-copy span { display: none; }
 
 .stats { display: flex; justify-content: center; flex: 1; gap: 8px; }
 .stat {
@@ -146,6 +146,15 @@ body.touch-mode .detail-close { display: grid; }
 .help-list div { display: flex; gap: 9px; align-items: flex-start; color: #776145; font-size: 11px; line-height: 1.6; }
 .help-list i { flex: 0 0 auto; width: 8px; height: 8px; margin-top: 5px; background: #86ab5d; box-shadow: 2px 2px 0 #5c7f40; }
 .mode-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.level-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 0 0 10px; }
+.level-button { position: relative; overflow: hidden; min-height: 54px; padding: 8px 5px; border: 1px solid rgba(112,88,51,.15); border-radius: 10px; background: rgba(255,255,255,.48); transition: .16s ease; }
+.level-button::before { content: ""; display: block; width: 22px; height: 8px; margin: 0 auto 5px; background: #8eb85f; box-shadow: 7px -4px 0 #a8c778, -6px 4px 0 #6f9b4e; }
+.level-button[data-level="orchard"]::before { background: #d59a5d; box-shadow: 7px -4px 0 #e5b86e, -6px 4px 0 #b67b48; }
+.level-button[data-level="grove"]::before { background: #628967; box-shadow: 7px -4px 0 #7ba184, -6px 4px 0 #496c55; }
+.level-button b { display: block; font-size: 10px; }
+.level-button small { display: block; margin-top: 2px; color: var(--ink-soft); font-size: 8px; }
+.level-button:hover { transform: translateY(-1px); background: rgba(255,255,255,.85); }
+.level-button.active { border-color: rgba(101,150,75,.65); background: #edf4d9; box-shadow: 0 0 0 2px rgba(111,156,76,.12); }
 .mode-button { padding: 12px 8px; border: 1px solid rgba(112,88,51,.17); border-radius: 12px; background: rgba(255,255,255,.55); transition: .18s ease; }
 .mode-button b { display: block; font-size: 13px; }
 .mode-button small { display: block; margin-top: 5px; color: var(--ink-soft); font-size: 9px; line-height: 1.5; }
@@ -171,13 +180,13 @@ body.touch-mode .detail-close { display: grid; }
 .sidebar { display: grid; gap: 12px; }
 .panel { overflow: hidden; border: 1px solid rgba(255,255,255,.88); border-radius: 15px; background: var(--paper); box-shadow: var(--shadow); backdrop-filter: blur(12px); }
 .panel-heading { min-height: 49px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 13px; }
-.panel-heading small { display: block; color: #9a8058; font: 800 7px Consolas, monospace; letter-spacing: .18em; }
+.panel-heading small { display: none; }
 .panel-heading h2 { margin: 2px 0 0; font-size: 15px; letter-spacing: .06em; }
 .panel-heading > span { color: #9a835f; font-size: 8px; text-align: right; }
 .tower-grid { display: grid; gap: 6px; padding: 0 9px 9px; }
 .tower-card {
   position: relative; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 9px;
-  min-height: 53px; padding: 5px 24px 5px 6px; text-align: left; border: 1px solid rgba(112,88,51,.12); border-radius: 11px;
+  min-height: 49px; padding: 5px 24px 5px 6px; text-align: left; border: 1px solid rgba(112,88,51,.12); border-radius: 11px;
   background: rgba(255,255,255,.5); transition: .16s ease;
 }
 .tower-card:hover { transform: translateX(-2px); border-color: rgba(101,150,75,.38); background: rgba(255,255,255,.85); }
@@ -189,6 +198,8 @@ body.touch-mode .detail-close { display: grid; }
 .tower-portrait.pumpkin { background: #efdcb2; }
 .tower-portrait.frost { background: #d1e7e1; }
 .tower-portrait.wind { background: #e3d7eb; }
+.tower-portrait.flame { background: #f2d2ae; }
+.tower-portrait.crystal { background: #d2ece9; }
 .tower-portrait canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .tower-card-copy b { display: block; font-size: 12px; letter-spacing: .03em; }
 .tower-card-copy small { display: block; margin-top: 2px; color: #917b59; font-size: 9px; }
