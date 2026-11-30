@@ -3,17 +3,22 @@
 
   const canvas = document.getElementById("game");
   const outCtx = canvas.getContext("2d");
-  const W = canvas.width;
-  const H = canvas.height;
+  const W = 960;
+  const H = 600;
+  let viewW = W;
+  let viewH = H;
+  let cameraX = 0;
+  let touchLayoutLocked = false;
   const scene = document.createElement("canvas");
-  scene.width = W / 2;
-  scene.height = H / 2;
+  scene.width = viewW / 2;
+  scene.height = viewH / 2;
   const sctx = scene.getContext("2d");
   const TAU = Math.PI * 2;
   const TOTAL_WAVES = 20;
   const MAX_HEARTS = 20;
   const overlay = document.getElementById("overlay");
   const toastEl = document.getElementById("toast");
+  const canvasWrap = document.getElementById("canvasWrap");
 
   const $ = (id) => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -28,6 +33,31 @@
       s = (s * 1664525 + 1013904223) >>> 0;
       return s / 4294967296;
     };
+  }
+
+  function isTouchLayout() {
+    const width = typeof innerWidth === "number" ? innerWidth : 960;
+    const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+    if (width <= 620 || coarse) touchLayoutLocked = true;
+    else if (width > 1000 && !coarse) touchLayoutLocked = false;
+    return touchLayoutLocked;
+  }
+
+  function resizeView() {
+    const touch = isTouchLayout();
+    viewW = touch ? 640 : W;
+    viewH = H;
+    cameraX = clamp(cameraX, 0, W - viewW);
+    canvas.width = viewW;
+    canvas.height = viewH;
+    scene.width = viewW / 2;
+    scene.height = viewH / 2;
+    canvasWrap.style.aspectRatio = `${viewW} / ${viewH}`;
+    const visualWidth = window.visualViewport?.width || (typeof innerWidth === "number" ? innerWidth : W);
+    document.documentElement.style.setProperty("--touch-width", `${visualWidth}px`);
+    document.body.classList.toggle("touch-mode", touch);
+    outCtx.imageSmoothingEnabled = false;
+    sctx.imageSmoothingEnabled = false;
   }
 
   const PATH = [
@@ -132,6 +162,7 @@
   let lastShotSound = 0;
   let detailKey = "";
   let hover = { x: 0, y: 0, inside: false };
+  let pointerSession = null;
   let uidCounter = 1;
 
   const game = {
@@ -865,7 +896,7 @@
     const tower = { id: uidCounter++, type, x, y, level: 1, cooldown: .2, invested: def.cost, angle: 0, generateTimer: 2, recoil: 0 };
     game.towers.push(tower);
     game.selectedBuild = null;
-    game.selectedTower = tower;
+    game.selectedTower = isTouchLayout() ? null : tower;
     addParticles(x, y - 8, "#d8e8a3", 10);
     addParticles(x, y - 4, "#9ac46a", 6, "leaf");
     playSound("build");
@@ -932,9 +963,10 @@
     if (key === "sun") {
       game.skills.sun = SKILLS.sun.cooldown;
       game.enemies.forEach((e) => { if (!e.dead) damageEnemy(e, 58 + game.wave * 3, "#fff2a6"); });
+      const centerX = cameraX + viewW / 2;
       game.flash = { color: "255,226,116", life: .35, maxLife: .35 };
-      game.effects.push({ type: "sun", x: W / 2, y: H / 2, life: .8, maxLife: .8 });
-      addParticles(W / 2, H / 2, "#ffe783", 35);
+      game.effects.push({ type: "sun", x: centerX, y: H / 2, life: .8, maxLife: .8 });
+      addParticles(centerX, H / 2, "#ffe783", 35);
       showToast("丰收之光普照农田！");
       playSound("magic");
     } else if (key === "breeze") {
@@ -1370,7 +1402,8 @@
     ctx.scale(.5, .5);
     ctx.imageSmoothingEnabled = false;
     if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
-    ctx.drawImage(background, 0, 0);
+    ctx.translate(-cameraX, 0);
+    ctx.drawImage(background, 0, 0, W, H);
     drawAmbient(ctx, visualTime);
 
     const t = visualTime;
@@ -1569,8 +1602,8 @@
     }
     ctx.restore();
     outCtx.imageSmoothingEnabled = false;
-    outCtx.clearRect(0, 0, W, H);
-    outCtx.drawImage(scene, 0, 0, W, H);
+    outCtx.clearRect(0, 0, canvas.width, canvas.height);
+    outCtx.drawImage(scene, 0, 0, canvas.width, canvas.height);
   }
 
   function drawBuildGhost() {
@@ -1606,15 +1639,16 @@
     ctx.save();
     ctx.globalAlpha = alpha;
     const y = 62 - k * 8;
-    rect(ctx, W / 2 - 125, y - 28, 250, 55, "rgba(67,47,28,.72)");
-    rect(ctx, W / 2 - 121, y - 24, 242, 47, "rgba(255,246,214,.94)");
+    const centerX = cameraX + viewW / 2;
+    rect(ctx, centerX - 125, y - 28, 250, 55, "rgba(67,47,28,.72)");
+    rect(ctx, centerX - 121, y - 24, 242, 47, "rgba(255,246,214,.94)");
     ctx.textAlign = "center";
     ctx.fillStyle = "#486b34";
     ctx.font = 'bold 24px "Microsoft YaHei", sans-serif';
-    ctx.fillText(b.title, W / 2, y);
+    ctx.fillText(b.title, centerX, y);
     ctx.fillStyle = "#8a6a43";
     ctx.font = '11px "Microsoft YaHei", sans-serif';
-    ctx.fillText(b.sub, W / 2, y + 17);
+    ctx.fillText(b.sub, centerX, y + 17);
     ctx.restore();
   }
 
@@ -1731,7 +1765,7 @@
     const comboChip = $("comboChip");
     comboChip.classList.toggle("active", game.combo >= 5);
     comboChip.innerHTML = `丰收连击 <b>×${game.combo}</b>`;
-    $("detailPanel").classList.toggle("has-selection", !!game.selectedTower || !!game.selectedBuild);
+    $("detailPanel").classList.toggle("has-selection", !!game.selectedTower || (!isTouchLayout() && !!game.selectedBuild));
 
     document.querySelectorAll(".tower-card").forEach((card) => {
       const type = card.dataset.tower;
@@ -1803,12 +1837,39 @@
 
   function canvasPoint(event) {
     const r = canvas.getBoundingClientRect();
-    return { x: (event.clientX - r.left) / r.width * W, y: (event.clientY - r.top) / r.height * H };
+    return {
+      x: cameraX + (event.clientX - r.left) / r.width * viewW,
+      y: (event.clientY - r.top) / r.height * viewH
+    };
+  }
+
+  function handleCanvasTap(p) {
+    if (state !== "playing") return;
+    ensureAudio();
+    hover.x = p.x; hover.y = p.y; hover.inside = true;
+    if (game.selectedBuild) {
+      placeTower(game.selectedBuild, Math.round(p.x / 20) * 20, Math.round(p.y / 20) * 20);
+      return;
+    }
+    let picked = null;
+    const hitRadius = isTouchLayout() ? 48 : 34;
+    for (const t of game.towers) if (Math.hypot(t.x - p.x, t.y - p.y + 15) < hitRadius) picked = t;
+    game.selectedTower = picked;
+    if (picked) playSound("select");
+    updateUI(true);
   }
 
   canvas.addEventListener("pointermove", (e) => {
     const p = canvasPoint(e);
     hover.x = p.x; hover.y = p.y; hover.inside = true;
+    if (!pointerSession || !isTouchLayout() || game.selectedBuild) return;
+    const dx = e.clientX - pointerSession.startX;
+    if (Math.abs(dx) > 7) pointerSession.dragged = true;
+    if (pointerSession.dragged) {
+      const r = canvas.getBoundingClientRect();
+      cameraX = clamp(pointerSession.cameraStart - dx / r.width * viewW, 0, W - viewW);
+      canvas.style.cursor = "grabbing";
+    }
   });
   canvas.addEventListener("pointerleave", () => { hover.inside = false; });
   canvas.addEventListener("contextmenu", (e) => {
@@ -1820,16 +1881,29 @@
   canvas.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || state !== "playing") return;
     ensureAudio();
-    const p = canvasPoint(e);
-    hover.x = p.x; hover.y = p.y; hover.inside = true;
-    if (game.selectedBuild) {
-      placeTower(game.selectedBuild, Math.round(p.x / 20) * 20, Math.round(p.y / 20) * 20);
-      return;
-    }
-    let picked = null;
-    for (const t of game.towers) if (Math.hypot(t.x - p.x, t.y - p.y + 15) < 34) picked = t;
-    game.selectedTower = picked;
-    if (picked) playSound("select");
+    pointerSession = {
+      id: e.pointerId, startX: e.clientX, startY: e.clientY,
+      cameraStart: cameraX, dragged: false
+    };
+    try { canvas.setPointerCapture?.(e.pointerId); } catch (_) {}
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    if (!pointerSession || pointerSession.id !== e.pointerId) return;
+    const session = pointerSession;
+    pointerSession = null;
+    canvas.style.cursor = "";
+    if (!session.dragged) handleCanvasTap(canvasPoint(e));
+  });
+  canvas.addEventListener("pointercancel", () => {
+    pointerSession = null;
+    canvas.style.cursor = "";
+  });
+
+  $("cameraLeft").addEventListener("click", () => { cameraX = clamp(cameraX - 160, 0, W - viewW); });
+  $("cameraRight").addEventListener("click", () => { cameraX = clamp(cameraX + 160, 0, W - viewW); });
+  $("detailClose").addEventListener("click", () => {
+    game.selectedBuild = null;
+    game.selectedTower = null;
     updateUI(true);
   });
 
@@ -1900,6 +1974,8 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && state === "playing") togglePause();
   });
+  window.addEventListener("resize", resizeView);
+  window.visualViewport?.addEventListener("resize", resizeView);
 
   function frame(now) {
     const dt = Math.min((now - lastFrame) / 1000, .05);
@@ -1911,6 +1987,7 @@
     requestAnimationFrame(frame);
   }
 
+  resizeView();
   buildBackground();
   makeTowerPortraits();
   updateUI(true);
