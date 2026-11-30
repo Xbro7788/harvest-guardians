@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3e5bf" />
+  <title>谷穗物语 · 丰收守卫</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="brand-copy"><h1>谷穗物语</h1><span>HARVEST GUARDIANS</span></div>
+      </div>
+
+      <div class="stats" aria-label="游戏状态">
+        <div class="stat hearts"><span class="stat-icon heart-icon"></span><div><small>农舍之心</small><b id="heartsValue">20</b></div></div>
+        <div class="stat coins"><span class="stat-icon coin-icon"></span><div><small>金币</small><b id="coinsValue">220</b></div></div>
+        <div class="stat wave"><span class="stat-icon flag-icon"></span><div><small>波次</small><b><span id="waveValue">0</span><em>/ 20</em></b></div></div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-button" id="soundBtn" title="开启或关闭音效" aria-label="音效">♪</button>
+        <button class="icon-button" id="helpBtn" title="玩法说明" aria-label="玩法说明">?</button>
+        <button class="icon-button" id="pauseBtn" title="暂停游戏" aria-label="暂停游戏">Ⅱ</button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <section class="board-shell" aria-label="游戏区域">
+        <div class="board-heading">
+          <div class="season"><span class="sun-dot"></span><b>春 · 第 1 年</b><span id="dayLabel">晴朗的早晨</span></div>
+          <div class="wave-status" id="waveStatus">布置你的第一道防线</div>
+        </div>
+        <div class="field-strip">
+          <span class="event-chip" id="eventChip"><i></i><b>晴空</b><small>适合建造的日子</small></span>
+          <div class="wave-progress" title="本波进度"><i id="waveProgressBar"></i></div>
+          <span class="combo-chip" id="comboChip">丰收连击 <b>×0</b></span>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="game" width="960" height="600" aria-label="像素农场塔防游戏画面"></canvas>
+          <div class="toast" id="toast" role="status"></div>
+          <div class="overlay" id="overlay"></div>
+        </div>
+
+        <div class="board-controls">
+          <button class="primary-button" id="nextWaveBtn"><span>开始第 1 波</span><small>READY</small></button>
+          <button class="secondary-button" id="speedBtn" title="切换游戏速度"><span id="speedLabel">1× 速度</span></button>
+          <div class="wave-preview">
+            <span>来袭预告</span>
+            <b id="wavePreview">史莱姆正在靠近</b>
+          </div>
+          <div class="control-hint">点击草地建造 · 点击塔查看升级 · 右键取消</div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel shop-panel">
+          <div class="panel-heading"><div><small>BUILD</small><h2>种子小铺</h2></div><span>1—5 快捷选择</span></div>
+          <div class="tower-grid" id="towerGrid">
+            <button class="tower-card" data-tower="pea">
+              <span class="tower-portrait pea"></span><span class="tower-card-copy"><b>豌豆射手</b><small>稳定单体</small></span><span class="price"><i></i>60</span><kbd>1</kbd>
+            </button>
+            <button class="tower-card" data-tower="sunflower">
+              <span class="tower-portrait sunflower"></span><span class="tower-card-copy"><b>向日葵</b><small>持续产金</small></span><span class="price"><i></i>50</span><kbd>2</kbd>
+            </button>
+            <button class="tower-card" data-tower="pumpkin">
+              <span class="tower-portrait pumpkin"></span><span class="tower-card-copy"><b>南瓜炮</b><small>范围爆破</small></span><span class="price"><i></i>100</span><kbd>3</kbd>
+            </button>
+            <button class="tower-card" data-tower="frost">
+              <span class="tower-portrait frost"></span><span class="tower-card-copy"><b>冰晶菇</b><small>减速控制</small></span><span class="price"><i></i>85</span><kbd>4</kbd>
+            </button>
+            <button class="tower-card" data-tower="wind">
+              <span class="tower-portrait wind"></span><span class="tower-card-copy"><b>风铃草</b><small>连锁闪电</small></span><span class="price"><i></i>120</span><kbd>5</kbd>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel detail-panel" id="detailPanel">
+          <div class="panel-heading"><div><small>DETAILS</small><h2 id="detailTitle">守护提示</h2></div><span id="detailTag">TIP</span></div>
+          <div id="detailContent" class="detail-content">
+            <p>把防御塔建在道路两侧。向日葵产出金币，豌豆负责输出，冰晶菇能让敌人慢下来。</p>
+            <div class="tip-row"><span class="mini-dot green"></span>绿色光圈表示可以建造</div>
+            <div class="tip-row"><span class="mini-dot red"></span>道路、水池和农舍不能建造</div>
+          </div>
+        </section>
+
+        <section class="panel skill-panel">
+          <div class="panel-heading"><div><small>HARVEST MAGIC</small><h2>丰收魔法</h2></div><span>冷却共享节奏</span></div>
+          <div class="skill-grid">
+            <button class="skill-button" data-skill="sun" title="对所有敌人造成伤害"><span class="skill-icon sun"></span><b>丰收之光</b><small>全体伤害</small><i class="cooldown"></i></button>
+            <button class="skill-button" data-skill="breeze" title="减缓所有敌人的速度"><span class="skill-icon breeze"></span><b>春日微风</b><small>全体减速</small><i class="cooldown"></i></button>
+            <button class="skill-button" data-skill="mend" title="恢复 2 点农舍之心"><span class="skill-icon mend"></span><b>修缮农舍</b><small>恢复 2 心</small><i class="cooldown"></i></button>
+            <button class="skill-button" data-skill="scarecrow" title="眩晕所有敌人 2 秒"><span class="skill-icon scarecrow"></span><b>稻草人</b><small>全体眩晕</small><i class="cooldown"></i></button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer"><span>全部画面与音效均由代码生成</span><span>守住 20 波，迎来丰收节。</span></footer>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
