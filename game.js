@@ -60,27 +60,83 @@
     sctx.imageSmoothingEnabled = false;
   }
 
-  const PATH = [
-    { x: -34, y: 150 }, { x: 150, y: 150 }, { x: 150, y: 292 },
-    { x: 302, y: 292 }, { x: 302, y: 122 }, { x: 500, y: 122 },
-    { x: 500, y: 420 }, { x: 680, y: 420 }, { x: 680, y: 242 },
-    { x: 840, y: 242 }, { x: 840, y: 472 }, { x: 970, y: 472 }
-  ];
-  const SEGMENTS = [];
-  let PATH_LENGTH = 0;
-  for (let i = 0; i < PATH.length - 1; i++) {
-    const a = PATH[i], b = PATH[i + 1];
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    SEGMENTS.push({ a, b, len, start: PATH_LENGTH });
-    PATH_LENGTH += len;
-  }
+  const LEVELS = {
+    farm: {
+      name: "春日农场", season: "春 · 第 1 年", seed: 20261130,
+      path: [
+        { x: -34, y: 150 }, { x: 150, y: 150 }, { x: 150, y: 292 },
+        { x: 302, y: 292 }, { x: 302, y: 122 }, { x: 500, y: 122 },
+        { x: 500, y: 420 }, { x: 680, y: 420 }, { x: 680, y: 242 },
+        { x: 840, y: 242 }, { x: 840, y: 472 }, { x: 970, y: 472 }
+      ],
+      zones: [
+        { x: 724, y: 24, w: 188, h: 112, type: "pond" },
+        { x: 858, y: 405, w: 102, h: 112, type: "house" },
+        { x: 28, y: 430, w: 220, h: 126, type: "field" },
+        { x: 392, y: 22, w: 78, h: 82, type: "windmill" }
+      ],
+      palette: { grass: "#8eb85f", grass2: "#91ba63", grass3: "#89b25a", grass4: "#96bd67", tuft: "#729d4d", pathBorder: "#a97b46", path: "#d9b474", pathLight: "#e4c487", tint: "rgba(255,244,180,.02)" }
+    },
+    orchard: {
+      name: "落日果园", season: "秋 · 丰收前夜", seed: 20261101,
+      path: [
+        { x: -34, y: 470 }, { x: 170, y: 470 }, { x: 170, y: 330 },
+        { x: 340, y: 330 }, { x: 340, y: 520 }, { x: 520, y: 520 },
+        { x: 520, y: 180 }, { x: 720, y: 180 }, { x: 720, y: 360 },
+        { x: 900, y: 360 }, { x: 900, y: 110 }, { x: 970, y: 110 }
+      ],
+      zones: [
+        { x: 700, y: 430, w: 188, h: 112, type: "pond" },
+        { x: 858, y: 18, w: 102, h: 112, type: "house" },
+        { x: 28, y: 28, w: 220, h: 126, type: "field" },
+        { x: 392, y: 34, w: 78, h: 82, type: "windmill" }
+      ],
+      palette: { grass: "#a8b45f", grass2: "#b2bd68", grass3: "#9faa57", grass4: "#bac172", tuft: "#85934b", pathBorder: "#9f6a42", path: "#d39a61", pathLight: "#e6b879", tint: "rgba(244,151,72,.1)" }
+    },
+    grove: {
+      name: "月光森林", season: "夏 · 月夜", seed: 20260717,
+      path: [
+        { x: -34, y: 90 }, { x: 180, y: 90 }, { x: 180, y: 250 },
+        { x: 360, y: 250 }, { x: 360, y: 80 }, { x: 560, y: 80 },
+        { x: 560, y: 300 }, { x: 760, y: 300 }, { x: 760, y: 120 },
+        { x: 900, y: 120 }, { x: 900, y: 480 }, { x: 970, y: 480 }
+      ],
+      zones: [
+        { x: 700, y: 410, w: 188, h: 112, type: "pond" },
+        { x: 858, y: 405, w: 102, h: 112, type: "house" },
+        { x: 28, y: 410, w: 220, h: 126, type: "field" },
+        { x: 392, y: 410, w: 78, h: 82, type: "windmill" }
+      ],
+      palette: { grass: "#628967", grass2: "#69916d", grass3: "#5b8161", grass4: "#709776", tuft: "#4c7356", pathBorder: "#756b55", path: "#aa9b78", pathLight: "#c0b18c", tint: "rgba(63,74,124,.16)" }
+    }
+  };
 
-  const ZONES = [
-    { x: 724, y: 24, w: 188, h: 112, type: "pond" },
-    { x: 858, y: 405, w: 102, h: 112, type: "house" },
-    { x: 28, y: 430, w: 220, h: 126, type: "field" },
-    { x: 392, y: 22, w: 78, h: 82, type: "windmill" }
-  ];
+  let currentLevel = LEVELS.farm;
+  let PATH = currentLevel.path;
+  let ZONES = currentLevel.zones;
+  let SEGMENTS = [];
+  let PATH_LENGTH = 0;
+
+  function rebuildPath() {
+    SEGMENTS = [];
+    PATH_LENGTH = 0;
+    for (let i = 0; i < PATH.length - 1; i++) {
+      const a = PATH[i], b = PATH[i + 1];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      SEGMENTS.push({ a, b, len, start: PATH_LENGTH });
+      PATH_LENGTH += len;
+    }
+  }
+  rebuildPath();
+
+  function loadLevel(id) {
+    currentLevel = LEVELS[id] || LEVELS.farm;
+    PATH = currentLevel.path;
+    ZONES = currentLevel.zones;
+    cameraX = 0;
+    rebuildPath();
+    buildBackground();
+  }
 
   const TOWER_TYPES = {
     pea: {
@@ -102,6 +158,14 @@
     wind: {
       name: "风铃草", cost: 120, color: "#9a79bd", desc: "释放风链，在附近敌人之间弹射，最高可连锁 3 个目标。",
       damage: 11, rate: 0.52, range: 132, chain: 2, tag: "连锁 · 穿透"
+    },
+    flame: {
+      name: "火焰花", cost: 130, color: "#e7793f", desc: "喷出小火球，对一片敌人造成伤害并附加持续灼烧。",
+      damage: 24, rate: 1.22, range: 152, projectileSpeed: 270, splash: 36, burn: 5, burnTime: 3, tag: "灼烧 · 范围"
+    },
+    crystal: {
+      name: "水晶兰", cost: 150, color: "#8fd0d7", desc: "发射高穿透水晶针，射程极远，优先消灭精英敌人。",
+      damage: 58, rate: 1.85, range: 215, projectileSpeed: 540, pierce: true, tag: "狙击 · 穿透"
     }
   };
 
@@ -125,6 +189,14 @@
     wind: {
       storm: { name: "风暴铃草", desc: "额外连锁 2 个目标，但伤害降低 15%。", chain: 2, damage: .85 },
       gale: { name: "疾风铃草", desc: "攻击速度提升 38%，快速打击单个目标。", rate: .62 }
+    },
+    flame: {
+      inferno: { name: "地狱火", desc: "爆炸范围提升 40%，灼烧伤害大幅提高。", splash: 1.4, burnMult: 1.8 },
+      burst: { name: "火花喷射", desc: "攻击速度提升 30%，单发伤害提升 20%。", rate: .7, damage: 1.2 }
+    },
+    crystal: {
+      sniper: { name: "千里眼", desc: "射程提升 60，伤害提升 35%。", range: 60, damage: 1.35 },
+    prism: { name: "棱光兰", desc: "命中附带 35% 减速，攻速提升 15%。", slow: .65, rate: .85 }
     }
   };
 
@@ -153,6 +225,7 @@
   };
 
   let state = "menu";
+  let menuLevel = "farm";
   let helpReturn = { state: "menu", html: "" };
   let visualTime = 0;
   let lastFrame = performance.now();
@@ -172,7 +245,7 @@
     spawnQueue: [], enemies: [], towers: [], projectiles: [], particles: [], floaters: [], effects: [],
     skills: { sun: 0, breeze: 0, mend: 0, scarecrow: 0 },
     muted: false, flash: null, banner: null, weather: "sunny", event: FIELD_EVENTS[0],
-    difficulty: "standard", combo: 0, comboTimer: 0, bestCombo: 0, waveTotal: 1, waveResolved: 0
+    difficulty: "standard", level: "farm", combo: 0, comboTimer: 0, bestCombo: 0, waveTotal: 1, waveResolved: 0
   };
 
   const background = document.createElement("canvas");
@@ -342,24 +415,25 @@
   function buildBackground() {
     bg.setTransform(.5, 0, 0, .5, 0, 0);
     bg.imageSmoothingEnabled = false;
-    const rng = seeded(20261130);
-    rect(bg, 0, 0, W, H, "#8eb85f");
+    const rng = seeded(currentLevel.seed);
+    const p = currentLevel.palette;
+    rect(bg, 0, 0, W, H, p.grass);
     for (let y = 0; y < H; y += 24) {
       for (let x = 0; x < W; x += 24) {
         const r = rng();
-        if (r < .2) rect(bg, x, y, 24, 24, "#91ba63");
-        else if (r < .36) rect(bg, x, y, 24, 24, "#89b25a");
-        else if (r < .42) rect(bg, x, y, 24, 24, "#96bd67");
+        if (r < .2) rect(bg, x, y, 24, 24, p.grass2);
+        else if (r < .36) rect(bg, x, y, 24, 24, p.grass3);
+        else if (r < .42) rect(bg, x, y, 24, 24, p.grass4);
       }
     }
     for (let i = 0; i < 620; i++) {
       const x = Math.floor(rng() * W), y = Math.floor(rng() * H);
       const c = rng();
       if (c < .55) {
-        rect(bg, x, y, 2, 5, "#729d4d");
-        rect(bg, x - 2, y + 2, 2, 2, "#7da953");
+        rect(bg, x, y, 2, 5, p.tuft);
+        rect(bg, x - 2, y + 2, 2, 2, p.tuft);
       } else if (c < .75) {
-        rect(bg, x, y, 3, 3, "#b8d277");
+        rect(bg, x, y, 3, 3, currentLevel === LEVELS.grove ? "#9dbb8d" : "#b8d277");
       } else if (c < .84) {
         rect(bg, x, y, 3, 3, rng() < .5 ? "#f3dd86" : "#f2eee0");
         rect(bg, x + 1, y - 1, 1, 1, "#d9a94c");
@@ -377,15 +451,15 @@
       bg.stroke();
     }
     pathStroke(60, "rgba(74,93,45,.25)");
-    pathStroke(54, "#a97b46");
-    pathStroke(45, "#d9b474");
-    pathStroke(35, "#e4c487");
+    pathStroke(54, p.pathBorder);
+    pathStroke(45, p.path);
+    pathStroke(35, p.pathLight);
     for (let d = 20; d < PATH_LENGTH - 10; d += 31) {
-      const p = pointAtDistance(d);
+      const pnt = pointAtDistance(d);
       const n = pointAtDistance(Math.min(PATH_LENGTH, d + 2));
-      const a = Math.atan2(n.y - p.y, n.x - p.x) + Math.PI / 2;
+      const a = Math.atan2(n.y - pnt.y, n.x - pnt.x) + Math.PI / 2;
       const off = rand(-11, 11);
-      rect(bg, p.x + Math.cos(a) * off, p.y + Math.sin(a) * off, 3 + rng() * 4, 2, rng() < .5 ? "#cda669" : "#efd49a");
+      rect(bg, pnt.x + Math.cos(a) * off, pnt.y + Math.sin(a) * off, 3 + rng() * 4, 2, rng() < .5 ? p.pathBorder : p.pathLight);
     }
 
     drawPond(bg);
@@ -404,132 +478,253 @@
       [932, 156, .9], [18, 244, .95], [56, 330, .85], [214, 374, .9], [398, 244, .82],
       [582, 214, .9], [756, 168, .85], [930, 332, 1.0], [764, 536, .9], [598, 548, .95],
       [420, 548, .85], [274, 540, .95], [18, 540, .85]
-    ];
-    trees.forEach((t, i) => i % 4 === 0 ? drawPine(bg, t[0], t[1], t[2]) : drawTree(bg, t[0], t[1], t[2]));
+    ].filter((t) => distanceToPath(t[0], t[1]) > 58 && !ZONES.some((z) => t[0] > z.x - 35 && t[0] < z.x + z.w + 35 && t[1] > z.y - 45 && t[1] < z.y + z.h + 25));
+    trees.forEach((t, i) => {
+      const pine = currentLevel === LEVELS.grove || i % 4 === 0;
+      if (pine) drawPine(bg, t[0], t[1], t[2]);
+      else drawTree(bg, t[0], t[1], t[2]);
+      if (currentLevel === LEVELS.orchard && !pine) {
+        rect(bg, t[0] - 15, t[1] - 48, 4, 4, "#d65f45");
+        rect(bg, t[0] + 10, t[1] - 39, 4, 4, "#e2834d");
+      }
+    });
 
-    rect(bg, 58, 100, 5, 28, "#765033");
-    rect(bg, 42, 94, 40, 18, "#bd8e55");
-    rect(bg, 45, 97, 34, 12, "#dfba78");
+    const entry = PATH[1];
+    rect(bg, entry.x - 92, entry.y - 56, 5, 28, "#765033");
+    rect(bg, entry.x - 108, entry.y - 62, 40, 18, "#bd8e55");
+    rect(bg, entry.x - 105, entry.y - 59, 34, 12, "#dfba78");
     bg.fillStyle = "#6f4c2f";
     bg.font = "bold 9px sans-serif";
-    bg.fillText("入口", 51, 106);
-    rect(bg, 382, 176, 5, 25, "#765033");
-    rect(bg, 368, 169, 34, 16, "#bd8e55");
-    rect(bg, 371, 172, 28, 10, "#dfba78");
+    bg.fillText("入口", entry.x - 98, entry.y - 50);
+    const wz = ZONES[3];
+    rect(bg, wz.x - 10, wz.y + wz.h + 62, 5, 25, "#765033");
+    rect(bg, wz.x - 24, wz.y + wz.h + 55, 34, 16, "#bd8e55");
+    rect(bg, wz.x - 21, wz.y + wz.h + 58, 28, 10, "#dfba78");
     bg.fillStyle = "#6f4c2f";
     bg.font = "bold 8px sans-serif";
-    bg.fillText("风车", 374, 180);
+    bg.fillText("风车", wz.x - 18, wz.y + wz.h + 66);
+    rect(bg, 0, 0, W, H, p.tint);
   }
 
-  function drawTowerSprite(g, type, x, y, level, time, alpha = 1, branch = null) {
+  function drawTowerSprite(g, type, x, y, level, time, alpha = 1, branch = null, angle = 0, recoil = 0) {
     g.save();
     g.globalAlpha = alpha;
     g.translate(Math.round(x), Math.round(y));
-    const bob = type === "sunflower" ? Math.sin(time * 2.3 + x) * 1.3 : Math.sin(time * 2 + x * .1) * .6;
+    const bob = Math.sin(time * 2.2 + x * .13) * (type === "sunflower" ? 1.2 : .55);
     g.translate(0, bob);
+    const face = Math.cos(angle) >= 0 ? 1 : -1;
+    const tilt = clamp(Math.sin(angle) * .24, -.27, .27);
+    const kick = recoil * 2.2;
+
+    function leaves(stem, light, dark) {
+      rect(g, -3, -25, 6, 26, dark);
+      rect(g, -1, -24, 3, 24, stem);
+      rect(g, -14, -11, 12, 5, dark);
+      rect(g, -12, -13, 10, 4, light);
+      rect(g, 3, -16, 12, 5, dark);
+      rect(g, 4, -18, 10, 4, light);
+      rect(g, -8, -5, 7, 3, dark);
+    }
+
     if (type === "pea") {
-      rect(g, -3, -22, 6, 23, "#477b36");
-      rect(g, -13, -10, 12, 5, "#5f9b43");
-      rect(g, 2, -14, 12, 5, "#6ba94a");
-      rect(g, -11, -37, 22, 18, "#3f7334");
-      rect(g, -8, -40, 16, 23, "#69a948");
-      rect(g, -5, -41, 10, 4, "#8ac25d");
-      rect(g, 7, -32, 12, 10, "#4e873a");
-      rect(g, 16, -30, 5, 7, "#37682e");
-      rect(g, -5, -33, 3, 4, "#203f28");
-      rect(g, -4, -33, 1, 1, "#eef5cf");
-      rect(g, -8, -23, 5, 3, "#91c466");
+      leaves("#659b46", "#8fc45f", "#3f6d34");
+      g.save();
+      g.translate(-kick, -32);
+      g.rotate(tilt);
+      g.scale(face, 1);
+      rect(g, -14, -12, 27, 24, "#315d2d");
+      rect(g, -11, -15, 22, 29, "#578f3e");
+      rect(g, -8, -16, 16, 5, "#82bd58");
+      rect(g, -11, -10, 5, 14, "#79b451");
+      rect(g, 7, -9, 9, 16, "#416f33");
+      rect(g, 13, -7, 11, 11, "#315c2c");
+      const mouth = 4 + recoil * 6;
+      rect(g, 20, -4 - mouth / 2, 6, mouth, "#203d27");
+      rect(g, 22, -2 - mouth / 2, 4, Math.max(2, mouth - 2), "#7d4d3d");
+      rect(g, -7, -7, 5, 6, "#f4f4d7");
+      rect(g, -5, -6, 3, 4, "#223a25");
+      rect(g, -4, -6, 1, 1, "#ffffff");
+      rect(g, -9, -10, 8, 2, "#38672f");
+      if (branch === "heavy") {
+        rect(g, -14, -16, 28, 6, "#4d5750");
+        rect(g, -11, -20, 22, 5, "#7d8b7d");
+        rect(g, -16, -11, 5, 17, "#39483d");
+        rect(g, 12, -10, 5, 15, "#39483d");
+      } else if (branch === "rapid") {
+        rect(g, -16, -1, 8, 4, "#a8d76f");
+        rect(g, 9, 3, 8, 4, "#a8d76f");
+      }
+      g.restore();
     } else if (type === "sunflower") {
-      rect(g, -3, -23, 6, 24, "#4f8138");
-      rect(g, -13, -10, 12, 5, "#6b9f47");
-      rect(g, 2, -15, 12, 5, "#7aad50");
-      const cx = 0, cy = -35;
-      const petals = [[-7,-14,14,10],[-14,-7,10,14],[4,-7,10,14],[-7,-1,14,10],[-11,-12,8,8],[3,-12,8,8],[-11,-2,8,8],[3,-2,8,8]];
-      petals.forEach((p, i) => rect(g, cx + p[0], cy + p[1], p[2], p[3], i % 2 ? "#f3cc51" : "#eab53d"));
-      rect(g, -9, -44, 18, 18, "#8a572f");
-      rect(g, -6, -47, 12, 23, "#9b6334");
-      rect(g, -10, -42, 20, 12, "#9b6334");
-      rect(g, -5, -41, 3, 3, "#c48a48");
-      rect(g, 3, -36, 3, 3, "#c48a48");
-      rect(g, -3, -31, 3, 3, "#c48a48");
+      leaves("#6f9f43", "#9cc663", "#4c7534");
+      g.save();
+      g.translate(0, -37);
+      g.rotate(Math.sin(time * 1.8 + x) * .045 + tilt * .25);
+      const petalColors = branch === "gold" ? ["#f6cf55", "#ffe17a", "#eab53d"] : ["#efc348", "#f7d563", "#dfa936"];
+      for (let i = 0; i < 10; i++) {
+        g.save();
+        g.rotate(i * TAU / 10 + Math.sin(time * 1.2) * .015);
+        rect(g, -4, -22, 8, 15, "#a86f2e");
+        rect(g, -3, -23, 6, 14, petalColors[i % petalColors.length]);
+        rect(g, -1, -22, 2, 5, "#fff0a0");
+        g.restore();
+      }
+      pixelEllipse(g, 0, 0, 15, 15, "#6f4529");
+      pixelEllipse(g, 0, -1, 12, 12, "#9a6233");
+      rect(g, -8, -8, 4, 4, "#c48b49");
+      rect(g, 4, -6, 3, 3, "#c48b49");
+      rect(g, -3, 4, 3, 3, "#c48b49");
+      rect(g, -6, -3, 3, 4, "#342c22");
+      rect(g, 4, -3, 3, 4, "#342c22");
+      rect(g, -3, 5, 7, 2, "#5b3925");
+      if (branch === "gold") {
+        rect(g, -17, -18, 3, 3, "#fff4ad");
+        rect(g, 14, -15, 3, 3, "#fff4ad");
+        rect(g, 0, -27, 3, 3, "#fff4ad");
+      } else if (branch === "aura") {
+        g.globalAlpha = .5 + Math.sin(time * 3) * .18;
+        g.strokeStyle = "#fff0a0"; g.lineWidth = 2;
+        g.beginPath(); g.arc(0, 0, 22, 0, TAU); g.stroke();
+        g.globalAlpha = alpha;
+      }
+      g.restore();
     } else if (type === "pumpkin") {
-      rect(g, -3, -15, 6, 16, "#527c35");
-      rect(g, -14, -8, 12, 5, "#6b9844");
-      rect(g, 3, -12, 12, 5, "#759f49");
-      rect(g, -17, -32, 34, 20, "#a95429");
-      rect(g, -14, -36, 28, 27, "#d8782f");
-      rect(g, -8, -38, 16, 31, "#e68c37");
-      rect(g, -18, -29, 36, 12, "#dd7d2f");
-      rect(g, -3, -40, 6, 8, "#5e7138");
-      rect(g, 1, -43, 10, 4, "#789346");
-      rect(g, 12, -29, 12, 11, "#6d432c");
-      rect(g, 21, -27, 5, 7, "#422f25");
-      rect(g, -11, -33, 4, 9, "#f0a348");
-      rect(g, -3, -35, 3, 12, "#f0a348");
+      leaves("#6f9143", "#97b85d", "#4e6d34");
+      pixelEllipse(g, 0, -20, 20, 17, "#8f4727");
+      pixelEllipse(g, 0, -22, 17, 15, "#d8782f");
+      rect(g, -7, -36, 14, 27, "#e78d38");
+      rect(g, -18, -25, 36, 9, "#cf6c2b");
+      rect(g, -4, -41, 8, 8, "#526b34");
+      rect(g, 2, -44, 11, 4, "#789346");
+      g.save();
+      g.translate(0, -25);
+      g.rotate(angle);
+      g.translate(-kick, 0);
+      rect(g, 2, -8, 23, 16, "#5b3b29");
+      rect(g, 5, -6, 22, 12, "#8a5936");
+      rect(g, 23, -7, 7, 14, "#3d2d23");
+      rect(g, 26, -4, 5, 8, "#211d19");
+      pixelEllipse(g, 0, 0, 14, 14, "#a95429");
+      pixelEllipse(g, -1, -2, 11, 11, "#eb913b");
+      rect(g, -5, -10, 4, 19, "#f3aa4d");
+      rect(g, -9, -4, 4, 4, "#ffd07a");
+      if (branch === "ember") {
+        rect(g, -8, -17, 5, 9, "#e55f32");
+        rect(g, -4, -21, 5, 11, "#f6b544");
+      }
+      g.restore();
     } else if (type === "frost") {
-      rect(g, -7, -21, 14, 22, "#d7e5d5");
-      rect(g, -4, -19, 8, 19, "#f1f0d8");
-      rect(g, -20, -32, 40, 13, "#3f819d");
-      rect(g, -15, -41, 30, 14, "#65b7c9");
-      rect(g, -9, -45, 18, 7, "#8bd5dc");
-      rect(g, -12, -35, 6, 5, "#c5f1ed");
-      rect(g, 5, -38, 5, 4, "#c5f1ed");
-      rect(g, -4, -17, 3, 3, "#58756c");
-      rect(g, 4, -17, 3, 3, "#58756c");
-      rect(g, -16, -7, 10, 4, "#78b8bc");
-      rect(g, 6, -10, 10, 4, "#78b8bc");
+      rect(g, -8, -22, 16, 23, "#9bbab2");
+      rect(g, -5, -22, 10, 22, "#e7e6cf");
+      rect(g, -17, -8, 12, 5, "#5b9fa5");
+      rect(g, 6, -11, 12, 5, "#5b9fa5");
+      g.save();
+      g.translate(-kick * .4, -32);
+      g.rotate(tilt);
+      g.scale(face, 1);
+      rect(g, -22, -8, 44, 15, "#326f88");
+      rect(g, -17, -16, 34, 17, "#59a9bf");
+      rect(g, -10, -20, 20, 8, "#8bd3dc");
+      rect(g, -15, -10, 7, 6, "#d5f5ef");
+      rect(g, 6, -13, 6, 5, "#d5f5ef");
+      rect(g, 13, -5, 10, 8, "#3c819a");
+      rect(g, 20, -3, 5, 5, "#285c73");
+      rect(g, -8, -3, 3, 4, "#35545a");
+      rect(g, 4, -3, 3, 4, "#35545a");
+      if (branch === "deep") {
+        rect(g, -18, -17, 4, 10, "#d9ffff");
+        rect(g, 13, -15, 4, 9, "#d9ffff");
+      } else if (branch === "shard") {
+        rect(g, -22, -17, 4, 14, "#bceff0");
+        rect(g, 18, -18, 4, 15, "#bceff0");
+      }
+      g.restore();
     } else if (type === "wind") {
-      rect(g, -3, -21, 6, 22, "#5b7e43");
-      rect(g, -13, -9, 12, 5, "#7ba352");
-      rect(g, 2, -14, 12, 5, "#88ad5c");
-      rect(g, -12, -38, 8, 18, "#8264a4");
-      rect(g, 4, -34, 8, 15, "#9a79bd");
-      rect(g, -2, -44, 8, 19, "#b494cf");
-      rect(g, -16, -33, 10, 9, "#d8c6e8");
-      rect(g, 7, -30, 10, 9, "#c6addd");
-      rect(g, -5, -48, 13, 8, "#e6d9ef");
-      rect(g, -10, -45, 5, 4, "#f6eff8");
-      rect(g, -2, -24, 3, 3, "#4f5738");
-      rect(g, 4, -24, 3, 3, "#4f5738");
+      leaves("#759b4d", "#a4c775", "#52743c");
+      g.save();
+      g.translate(-kick * .5, -35);
+      g.rotate(tilt * 1.2);
+      g.scale(face, 1);
+      rect(g, -3, -14, 6, 24, "#6f568d");
+      for (let i = 0; i < 5; i++) {
+        g.save();
+        g.rotate(i * TAU / 5 + Math.sin(time * 2.4) * .08);
+        rect(g, -5, -19, 10, 15, "#765a96");
+        rect(g, -4, -20, 8, 13, "#b394d0");
+        rect(g, -2, -19, 4, 4, "#e7d9f2");
+        g.restore();
+      }
+      pixelEllipse(g, 0, 0, 9, 9, "#6d4f8d");
+      pixelEllipse(g, -1, -1, 6, 6, "#d8c2ea");
+      rect(g, -4, -2, 2, 3, "#443553");
+      rect(g, 3, -2, 2, 3, "#443553");
+      if (branch === "storm") {
+        rect(g, 10, -19, 4, 11, "#fff0a0");
+        rect(g, 6, -15, 8, 4, "#fff0a0");
+      } else if (branch === "gale") {
+        rect(g, -24, -8, 10, 2, "#f4ecff");
+        rect(g, 14, 4, 12, 2, "#f4ecff");
+      }
+      g.restore();
+    } else if (type === "flame") {
+      leaves("#718f42", "#a5bd61", "#506d34");
+      g.save();
+      g.translate(-kick * .6, -34);
+      g.rotate(tilt);
+      g.scale(face, 1);
+      for (let i = 0; i < 7; i++) {
+        g.save();
+        g.rotate(i * TAU / 7 + Math.sin(time * 4 + i) * .05);
+        const flick = Math.sin(time * 9 + i) * 2;
+        rect(g, -5, -22 + flick, 10, 17, "#b94c2c");
+        rect(g, -4, -24 + flick, 8, 16, i % 2 ? "#f08a3c" : "#e76b32");
+        rect(g, -2, -23 + flick, 4, 8, "#ffd166");
+        g.restore();
+      }
+      pixelEllipse(g, 0, 0, 13, 13, "#8d3e29");
+      pixelEllipse(g, -1, -1, 10, 10, "#d96b32");
+      rect(g, -6, -4, 3, 4, "#fff1c2");
+      rect(g, 4, -4, 3, 4, "#fff1c2");
+      rect(g, -3, 5, 7, 3, "#713724");
+      rect(g, 12, -3, 8, 7, "#a84828");
+      rect(g, 18, -1, 4, 4, "#ffd166");
+      if (branch === "inferno") {
+        rect(g, -14, -21, 4, 9, "#ffb347");
+        rect(g, 10, -20, 4, 10, "#ffb347");
+      }
+      g.restore();
+    } else if (type === "crystal") {
+      leaves("#5f9277", "#93c3a4", "#416d5b");
+      g.save();
+      g.translate(-kick * .35, -36);
+      g.rotate(tilt * .7);
+      g.scale(face, 1);
+      g.globalAlpha = alpha * (.18 + Math.sin(time * 3) * .05);
+      pixelEllipse(g, 0, -2, 24, 22, "#bff7ef");
+      g.globalAlpha = alpha;
+      const petals = [[-18,-14,9,18],[-11,-22,9,20],[0,-25,9,22],[10,-19,9,19],[16,-9,8,16],[-3,-7,10,20]];
+      petals.forEach((p, i) => {
+        rect(g, p[0] - 2, p[1] - 2, p[2] + 4, p[3] + 4, "#4f929b");
+        rect(g, p[0], p[1], p[2], p[3], i % 2 ? "#9adfe1" : "#c3f2ec");
+        rect(g, p[0] + 2, p[1] + 2, 2, p[3] - 5, "#efffff");
+      });
+      pixelEllipse(g, 0, -2, 9, 10, "#5aa4ae");
+      pixelEllipse(g, -1, -3, 6, 7, "#d7fbf5");
+      rect(g, -5, -5, 2, 3, "#35616b");
+      rect(g, 3, -5, 2, 3, "#35616b");
+      if (branch === "sniper") {
+        rect(g, 12, -13, 13, 4, "#d9ffff");
+        rect(g, 22, -15, 4, 8, "#8fd0d7");
+      } else if (branch === "prism") {
+        rect(g, -20, -4, 4, 4, "#e7d6ff");
+        rect(g, 16, 4, 4, 4, "#e7d6ff");
+      }
+      g.restore();
     }
-    if (branch === "heavy") {
-      rect(g, -13, -40, 5, 15, "#2f5d2d");
-      rect(g, 10, -37, 5, 12, "#2f5d2d");
-      rect(g, 13, -31, 8, 8, "#315f2e");
-    } else if (branch === "rapid") {
-      rect(g, -16, -24, 8, 4, "#a4d46d");
-      rect(g, 9, -20, 8, 4, "#a4d46d");
-    } else if (branch === "gold") {
-      rect(g, -12, -46, 5, 5, "#fff0a0");
-      rect(g, 8, -46, 5, 5, "#fff0a0");
-      rect(g, -2, -51, 5, 5, "#fff6c4");
-    } else if (branch === "aura") {
-      rect(g, -15, -48, 4, 4, "#fff4b0");
-      rect(g, 11, -48, 4, 4, "#fff4b0");
-    } else if (branch === "ember") {
-      rect(g, -8, -48, 5, 9, "#e55f32");
-      rect(g, -5, -53, 5, 9, "#f6b544");
-      rect(g, 7, -45, 4, 7, "#e55f32");
-    } else if (branch === "blast") {
-      rect(g, -19, -34, 5, 5, "#ffd07a");
-      rect(g, 15, -34, 5, 5, "#ffd07a");
-    } else if (branch === "deep") {
-      rect(g, -13, -43, 5, 8, "#d5ffff");
-      rect(g, 8, -43, 5, 8, "#d5ffff");
-    } else if (branch === "shard") {
-      rect(g, -18, -42, 4, 13, "#bceff0");
-      rect(g, 14, -42, 4, 13, "#bceff0");
-      rect(g, -7, -50, 4, 10, "#e4ffff");
-    } else if (branch === "storm") {
-      rect(g, 10, -49, 4, 10, "#f2e8a0");
-      rect(g, 6, -45, 8, 4, "#f2e8a0");
-    } else if (branch === "gale") {
-      rect(g, -20, -27, 9, 2, "#f4ecff");
-      rect(g, 11, -20, 10, 2, "#f4ecff");
-    }
+
     if (level > 1) {
       for (let i = 0; i < level; i++) {
-        rect(g, -((level * 6) / 2) + i * 6, -53, 4, 4, i < level - 1 ? "#f4d369" : "#fff1a6");
+        rect(g, -((level * 6) / 2) + i * 6, -61, 4, 4, i < level - 1 ? "#f4d369" : "#fff1a6");
       }
     }
     g.restore();
@@ -663,8 +858,9 @@
       c.width = 48; c.height = 48;
       const g = c.getContext("2d");
       g.imageSmoothingEnabled = false;
-      g.scale(.82, .82);
-      drawTowerSprite(g, el.classList.contains("sunflower") ? "sunflower" : el.classList.contains("pumpkin") ? "pumpkin" : el.classList.contains("frost") ? "frost" : el.classList.contains("wind") ? "wind" : "pea", 29, 48, 1, 0);
+      g.scale(.7, .7);
+      const type = Object.keys(TOWER_TYPES).find((key) => el.classList.contains(key)) || "pea";
+      drawTowerSprite(g, type, 34, 49, 1, 0);
       el.appendChild(c);
     });
   }
@@ -763,9 +959,11 @@
       if (branch.splash) stats.splash *= branch.splash;
       if (branch.generate) stats.generate *= branch.generate;
       if (branch.chain) stats.chain += branch.chain;
+      if (branch.range) stats.range += branch.range;
       if (branch.slow) stats.slow = branch.slow;
       if (branch.pierce) stats.pierce = true;
-      if (branch.burn) { stats.burn = branch.burn; stats.burnTime = branch.burnTime; }
+      if (branch.burnMult) stats.burn *= branch.burnMult;
+      else if (branch.burn) { stats.burn = branch.burn; stats.burnTime = branch.burnTime; }
       if (branch.freeze) { stats.freeze = branch.freeze; stats.freezeTime = branch.freezeTime; }
       if (branch.aura) { stats.aura = branch.aura; stats.auraRange = branch.auraRange; }
     }
@@ -982,8 +1180,9 @@
       }
       game.skills.mend = SKILLS.mend.cooldown;
       game.hearts = Math.min(game.maxHearts, game.hearts + 2);
-      addFloater(909, 430, "+2 心", "#ffb3a1", 16);
-      addParticles(909, 450, "#f4d47b", 16);
+      const house = ZONES[1];
+      addFloater(house.x + 52, house.y + 30, "+2 心", "#ffb3a1", 16);
+      addParticles(house.x + 52, house.y + 50, "#f4d47b", 16);
       showToast("农舍恢复了 2 点之心");
       playSound("heal");
     } else if (key === "scarecrow") {
@@ -1021,8 +1220,10 @@
       </div>`);
   }
 
-  function resetGame(mode = "standard") {
+  function resetGame(mode = "standard", levelId = menuLevel) {
     game.difficulty = mode;
+    game.level = levelId;
+    loadLevel(levelId);
     game.coins = mode === "cozy" ? 260 : 220;
     game.hearts = mode === "cozy" ? 25 : MAX_HEARTS;
     game.maxHearts = game.hearts;
@@ -1071,6 +1272,11 @@
           <div><i></i><span>向日葵产出金币，冰晶菇减速，南瓜炮清理成群敌人。</span></div>
           <div><i></i><span>每 5 波出现南瓜王，守住第 20 波即可获胜。</span></div>
         </div>
+        <div class="level-picker">
+          <button class="level-button ${menuLevel === "farm" ? "active" : ""}" data-level="farm"><b>春日农场</b><small>均衡路线</small></button>
+          <button class="level-button ${menuLevel === "orchard" ? "active" : ""}" data-level="orchard"><b>落日果园</b><small>回环小径</small></button>
+          <button class="level-button ${menuLevel === "grove" ? "active" : ""}" data-level="grove"><b>月光森林</b><small>月夜防线</small></button>
+        </div>
         <div class="mode-picker">
           <button class="mode-button" data-action="start-cozy"><b>悠闲耕作</b><small>25 心 · 更多金币 · 敌人较弱</small></button>
           <button class="mode-button recommended" data-action="start-standard"><b>标准守护</b><small>20 心 · 完整体验</small></button>
@@ -1086,9 +1292,10 @@
         <div class="overlay-kicker">FARMER'S HANDBOOK</div>
         <h2>守护手册</h2>
         <div class="help-list">
-          <div><i></i><span>1—5 选择防御塔，点击草地建造，右键或 Esc 取消。</span></div>
-          <div><i></i><span>点击已建造的塔可升级或出售，出售返还 70% 投入。</span></div>
-          <div><i></i><span>空格提前开始下一波；P 暂停；右下角可切换 2 倍速。</span></div>
+          <div><i></i><span>1—7 选择植物，点击草地建造，右键或 Esc 取消。</span></div>
+          <div><i></i><span>手机可单指拖动地图，或点击画面两侧箭头平移。</span></div>
+          <div><i></i><span>点击已建造的植物可升级、选择进化分支或出售。</span></div>
+          <div><i></i><span>空格提前开始下一波；P 暂停；速度按钮可切换 1/2/3 倍。</span></div>
           <div><i></i><span>敌人抵达农舍会扣除之心，之心归零则游戏结束。</span></div>
           <div><i></i><span>防御塔升到 2 级后可选择进化分支，3 级时威力更强。</span></div>
           <div><i></i><span>四种魔法可造成伤害、减速、恢复农舍或眩晕敌人。</span></div>
@@ -1193,7 +1400,8 @@
         game.hearts = Math.max(0, game.hearts - e.damage);
         shake = Math.max(shake, e.type === "boss" ? 10 : 4);
         game.flash = { color: "190,66,48", life: .25, maxLife: .25 };
-        addFloater(900, 430, `-${e.damage} 心`, "#ffb4a2", 15);
+        const house = ZONES[1];
+        addFloater(house.x + 52, house.y + 30, `-${e.damage} 心`, "#ffb4a2", 15);
         playSound("hurt");
         if (game.hearts <= 0) {
           endGame(false);
@@ -1229,7 +1437,12 @@
       if (tower.cooldown > 0) continue;
       tower.cooldown = stats.rate;
       tower.recoil = 1;
-      const origin = { x: tower.x, y: tower.y - 27 };
+      const headHeight = tower.type === "crystal" ? 36 : tower.type === "sunflower" ? 37 : tower.type === "pumpkin" ? 25 : 32;
+      const muzzleLength = tower.type === "pumpkin" ? 28 : tower.type === "crystal" ? 24 : 22;
+      const origin = {
+        x: tower.x + Math.cos(tower.angle) * muzzleLength,
+        y: tower.y - headHeight + Math.sin(tower.angle) * muzzleLength * .55
+      };
       if (tower.type === "wind") {
         const hit = new Set();
         let current = target;
@@ -1259,6 +1472,8 @@
         });
         if (tower.type === "pea") playSound("shoot");
         else if (tower.type === "pumpkin") playSound("pumpkin");
+        else if (tower.type === "flame") playSound("flame");
+        else if (tower.type === "crystal") playSound("crystal");
         else playSound("frost");
       }
     }
@@ -1270,23 +1485,25 @@
       const d = Math.hypot(dx, dy);
       if (d <= p.speed * dt + 5) {
         p.x = p.tx; p.y = p.ty; p.life = 0;
-        if (p.type === "pumpkin") {
-          game.effects.push({ type: "blast", x: p.x, y: p.y, radius: p.splash, life: .35, maxLife: .35 });
-          addParticles(p.x, p.y, "#eda04b", 12);
+        if (p.type === "pumpkin" || p.type === "flame") {
+          game.effects.push({ type: p.type === "flame" ? "fireBlast" : "blast", x: p.x, y: p.y, radius: p.splash, life: .35, maxLife: .35 });
+          addParticles(p.x, p.y, p.type === "flame" ? "#f18a3c" : "#eda04b", 12);
           for (const e of game.enemies) {
             if (e.dead || Math.hypot(e.x - p.x, e.y - p.y) > p.splash) continue;
-            damageEnemy(e, p.damage, "#ffd18a", p.pierce);
+            damageEnemy(e, p.damage, p.type === "flame" ? "#ffd18a" : "#ffd18a", p.pierce);
             if (p.burn && !e.dead) {
               e.burnDps = Math.max(e.burnDps, p.burn);
               e.burnUntil = Math.max(e.burnUntil, game.time + p.burnTime);
             }
           }
-          playSound("boom");
+          playSound(p.type === "flame" ? "flame" : "boom");
         } else if (p.target && !p.target.dead) {
-          damageEnemy(p.target, p.damage, p.type === "frost" ? "#c9f5f4" : "#d9f0a7", p.pierce);
+          damageEnemy(p.target, p.damage, p.type === "frost" ? "#c9f5f4" : p.type === "crystal" ? "#d8ffff" : "#d9f0a7", p.pierce);
           if (p.type === "frost" && !p.target.dead) {
             applySlow(p.target, p.slow, 2.2);
             if (p.freeze && Math.random() < p.freeze) p.target.stunUntil = Math.max(p.target.stunUntil, game.time + p.freezeTime);
+          } else if (p.type === "crystal" && p.slow && !p.target.dead) {
+            applySlow(p.target, p.slow, 2.2);
           }
         }
       } else {
@@ -1344,25 +1561,27 @@
     g.restore();
 
     g.save();
+    const portal = pointAtDistance(18);
     const pulse = .5 + Math.sin(t * 4) * .15;
     g.globalAlpha = pulse;
-    pixelEllipse(g, 20, 151, 24, 18, "#4e416e");
+    pixelEllipse(g, portal.x, portal.y, 24, 18, "#4e416e");
     g.globalAlpha = .8;
-    pixelEllipse(g, 20, 151, 16, 12, "#77609b");
+    pixelEllipse(g, portal.x, portal.y, 16, 12, "#77609b");
     g.globalAlpha = 1;
     for (let i = 0; i < 6; i++) {
       const a = t * 2 + i * TAU / 6;
       const r = 20 + Math.sin(t * 3 + i) * 4;
-      rect(g, 20 + Math.cos(a) * r, 151 + Math.sin(a) * r * .65, 3, 3, i % 2 ? "#c7a7e8" : "#91d3a4");
+      rect(g, portal.x + Math.cos(a) * r, portal.y + Math.sin(a) * r * .65, 3, 3, i % 2 ? "#c7a7e8" : "#91d3a4");
     }
     g.restore();
 
     if (game.hearts <= Math.max(5, game.maxHearts * .3)) {
+      const house = ZONES[1];
       g.save();
       for (let i = 0; i < 5; i++) {
         const phase = (t * 20 + i * 13) % 65;
         g.globalAlpha = .3 * (1 - phase / 65);
-        pixelEllipse(g, 924 + Math.sin(t * 2 + i) * 6, 394 - phase, 7 + phase * .16, 6 + phase * .12, "#4b4940");
+        pixelEllipse(g, house.x + 66 + Math.sin(t * 2 + i) * 6, house.y - 6 - phase, 7 + phase * .16, 6 + phase * .12, "#4b4940");
       }
       g.restore();
     }
@@ -1408,18 +1627,20 @@
 
     const t = visualTime;
     ctx.save();
+    const pond = ZONES[0];
     ctx.globalAlpha = .55;
     for (let i = 0; i < 3; i++) {
       const phase = (t * 13 + i * 17) % 52;
-      pixelEllipse(ctx, 747 + i * 45, 78 + phase * .35, 10 + phase * .25, 2, "#b6e5e2");
+      pixelEllipse(ctx, pond.x + 23 + i * 45, pond.y + 54 + phase * .35, 10 + phase * .25, 2, "#b6e5e2");
     }
     ctx.restore();
 
     ctx.save();
+    const house = ZONES[1];
     for (let i = 0; i < 4; i++) {
       const phase = (t * 15 + i * 14) % 58;
       ctx.globalAlpha = .26 * (1 - phase / 58);
-      pixelEllipse(ctx, 924 + Math.sin(t + i) * 5, 402 - phase, 6 + phase * .18, 5 + phase * .12, "#f3ead2");
+      pixelEllipse(ctx, house.x + 66 + Math.sin(t + i) * 5, house.y - 3 - phase, 6 + phase * .18, 5 + phase * .12, "#f3ead2");
     }
     ctx.restore();
 
@@ -1475,7 +1696,7 @@
         pixelEllipse(ctx, tower.x + 2, tower.y + 2, tower.type === "pumpkin" ? 19 : 16, 6, "rgba(48,69,33,.24)");
         ctx.save();
         if (tower.recoil > 0) ctx.translate(-Math.cos(tower.angle) * tower.recoil * 2, -Math.sin(tower.angle) * tower.recoil * 2);
-        drawTowerSprite(ctx, tower.type, tower.x, tower.y, tower.level, t, 1, tower.branch);
+        drawTowerSprite(ctx, tower.type, tower.x, tower.y, tower.level, t, 1, tower.branch, tower.angle, tower.recoil);
         ctx.restore();
       } else {
         drawEnemySprite(ctx, d.obj, t);
@@ -1500,6 +1721,18 @@
         rect(ctx, -4, -4, 8, 8, "#5da9bd");
         rect(ctx, -2, -6, 4, 12, "#bceff0");
         rect(ctx, -6, -2, 12, 4, "#d9ffff");
+      } else if (p.type === "flame") {
+        ctx.rotate(Math.atan2(p.ty - p.y, p.tx - p.x));
+        rect(ctx, -10, -4, 13, 8, "#d8582c");
+        rect(ctx, -6, -6, 12, 12, "#f18a3c");
+        rect(ctx, -2, -4, 9, 8, "#ffd166");
+        rect(ctx, 5, -2, 7, 4, "#fff0a0");
+      } else if (p.type === "crystal") {
+        ctx.rotate(Math.atan2(p.ty - p.y, p.tx - p.x));
+        rect(ctx, -12, -2, 18, 4, "#5a9faa");
+        rect(ctx, -8, -4, 14, 8, "#a8e6e7");
+        rect(ctx, 3, -3, 10, 6, "#e8ffff");
+        rect(ctx, 10, -1, 5, 2, "#ffffff");
       }
       ctx.restore();
     }
@@ -1508,12 +1741,12 @@
       const k = 1 - e.life / e.maxLife;
       ctx.save();
       ctx.globalAlpha = 1 - k;
-      if (e.type === "blast") {
+      if (e.type === "blast" || e.type === "fireBlast") {
         ctx.beginPath();
         ctx.arc(e.x, e.y, e.radius * (.35 + k * .8), 0, TAU);
-        ctx.fillStyle = "rgba(255,190,86,.25)";
+        ctx.fillStyle = e.type === "fireBlast" ? "rgba(242,108,45,.24)" : "rgba(255,190,86,.25)";
         ctx.fill();
-        ctx.strokeStyle = "#ffe2a0";
+        ctx.strokeStyle = e.type === "fireBlast" ? "#ffb34f" : "#ffe2a0";
         ctx.lineWidth = 4 * (1 - k) + 1;
         ctx.stroke();
       } else if (e.type === "bossSpawn") {
@@ -1694,8 +1927,8 @@
         ${actions}`;
       const portrait = content.querySelector(".tower-portrait");
       const c = document.createElement("canvas"); c.width = 48; c.height = 48;
-      const g = c.getContext("2d"); g.scale(.82, .82);
-      drawTowerSprite(g, tower.type, 29, 48, tower.level, 0, 1, tower.branch);
+      const g = c.getContext("2d"); g.scale(.7, .7);
+      drawTowerSprite(g, tower.type, 34, 49, tower.level, 0, 1, tower.branch);
       portrait.appendChild(c);
     } else if (build) {
       const def = TOWER_TYPES[build];
@@ -1711,8 +1944,8 @@
         <div class="tip-row"><span class="mini-dot green"></span>点击草地放置，右键取消</div>`;
       const portrait = content.querySelector(".tower-portrait");
       const c = document.createElement("canvas"); c.width = 48; c.height = 48;
-      const g = c.getContext("2d"); g.scale(.82, .82);
-      drawTowerSprite(g, build, 29, 48, 1, 0);
+      const g = c.getContext("2d"); g.scale(.7, .7);
+      drawTowerSprite(g, build, 34, 49, 1, 0);
       portrait.appendChild(c);
     } else {
       title.textContent = "守护提示";
@@ -1742,6 +1975,7 @@
     nextBtn.querySelector("span").textContent = game.waveActive ? `第 ${game.wave} 波进行中` : game.wave >= TOTAL_WAVES ? "全部波次完成" : `开始第 ${game.wave + 1} 波`;
     nextBtn.querySelector("small").textContent = game.waveActive ? "IN BATTLE" : game.wave >= TOTAL_WAVES ? "COMPLETE" : "READY";
     $("speedLabel").textContent = `${game.speed}× 速度`;
+    $("levelName").textContent = currentLevel.season;
 
     let status = "布置你的第一道防线";
     if (state === "paused") status = "游戏已暂停";
@@ -1752,7 +1986,7 @@
     $("waveStatus").textContent = status;
     const previewWave = game.waveActive ? game.wave : Math.min(TOTAL_WAVES, game.wave + 1);
     $("wavePreview").textContent = wavePreview(previewWave);
-    $("dayLabel").textContent = game.weather === "rain" ? "春雨绵绵" : game.weather === "wind" ? "风吹麦浪" : game.waveActive && game.wave % 5 === 0 ? "暮色降临" : game.wave >= 15 ? "丰收节前夜" : "晴朗的早晨";
+    $("dayLabel").textContent = game.weather === "rain" ? "春雨绵绵" : game.weather === "wind" ? "风吹麦浪" : currentLevel === LEVELS.grove ? "月光林地" : currentLevel === LEVELS.orchard ? "落日余晖" : game.waveActive && game.wave % 5 === 0 ? "暮色降临" : game.wave >= 15 ? "丰收节前夜" : "晴朗的早晨";
 
     const eventChip = $("eventChip");
     if (eventChip.dataset.event !== game.event.id) {
@@ -1816,6 +2050,8 @@
       lastShotSound = now;
       tone(520, .06, "square", .009, 760);
     } else if (name === "pumpkin") tone(150, .12, "triangle", .018, 85);
+    else if (name === "flame") tone(240, .14, "sawtooth", .012, 120);
+    else if (name === "crystal") tone(1040, .1, "sine", .014, 1560);
     else if (name === "frost") tone(880, .1, "sine", .012, 1320);
     else if (name === "wind") tone(420, .12, "sine", .014, 980);
     else if (name === "boom") { tone(90, .22, "sawtooth", .025, 35); tone(180, .12, "triangle", .018, 60); }
@@ -1911,7 +2147,7 @@
   document.querySelectorAll(".skill-button").forEach((btn) => btn.addEventListener("click", () => castSkill(btn.dataset.skill)));
   $("nextWaveBtn").addEventListener("click", startWave);
   $("speedBtn").addEventListener("click", () => {
-    game.speed = game.speed === 1 ? 2 : 1;
+    game.speed = game.speed === 1 ? 2 : game.speed === 2 ? 3 : 1;
     updateUI(true);
   });
   $("pauseBtn").addEventListener("click", togglePause);
@@ -1924,13 +2160,19 @@
   });
 
   overlay.addEventListener("click", (e) => {
+    const levelBtn = e.target.closest("[data-level]");
+    if (levelBtn) {
+      menuLevel = levelBtn.dataset.level;
+      showMenu();
+      return;
+    }
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
     const action = btn.dataset.action;
-    if (action === "start" || action === "start-standard") resetGame("standard");
-    else if (action === "start-cozy") resetGame("cozy");
-    else if (action === "restart") resetGame(game.difficulty);
-    else if (action === "menu") { state = "menu"; showMenu(); updateUI(true); }
+    if (action === "start" || action === "start-standard") resetGame("standard", menuLevel);
+    else if (action === "start-cozy") resetGame("cozy", menuLevel);
+    else if (action === "restart") resetGame(game.difficulty, game.level);
+    else if (action === "menu") { menuLevel = game.level; state = "menu"; showMenu(); updateUI(true); }
     else if (action === "resume") togglePause();
     else if (action === "resume-help") {
       hideOverlay();
@@ -1957,7 +2199,7 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.repeat) return;
-    if (/^[1-5]$/.test(e.key)) {
+    if (/^[1-7]$/.test(e.key)) {
       const types = Object.keys(TOWER_TYPES);
       selectBuild(types[Number(e.key) - 1]);
     } else if (e.code === "Space") {
@@ -1988,7 +2230,7 @@
   }
 
   resizeView();
-  buildBackground();
+  loadLevel("farm");
   makeTowerPortraits();
   updateUI(true);
   showMenu();
