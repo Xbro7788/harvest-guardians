@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#f3e5bf" />
   <title>谷穗物语 · 丰收守卫</title>
-  <link rel="stylesheet" href="style.css?v=20261130b" />
+  <link rel="stylesheet" href="style.css?v=20261130c" />
 </head>
 <body>
   <div class="app">
@@ -31,7 +31,7 @@
     <main class="game-layout">
       <section class="board-shell" aria-label="游戏区域">
         <div class="board-heading">
-          <div class="season"><span class="sun-dot"></span><b>春 · 第 1 年</b><span id="dayLabel">晴朗的早晨</span></div>
+          <div class="season"><span class="sun-dot"></span><b id="levelName">春 · 第 1 年</b><span id="dayLabel">晴朗的早晨</span></div>
           <div class="wave-status" id="waveStatus">布置你的第一道防线</div>
         </div>
         <div class="field-strip">
@@ -56,13 +56,12 @@
             <span>来袭预告</span>
             <b id="wavePreview">史莱姆正在靠近</b>
           </div>
-          <div class="control-hint">点击草地建造 · 点击塔查看升级 · 右键取消</div>
         </div>
       </section>
 
       <aside class="sidebar">
         <section class="panel shop-panel">
-          <div class="panel-heading"><div><small>BUILD</small><h2>种子小铺</h2></div><span>1—5 快捷选择</span></div>
+          <div class="panel-heading"><div><small>BUILD</small><h2>种子小铺</h2></div><span>1—7 快捷选择</span></div>
           <div class="tower-grid" id="towerGrid">
             <button class="tower-card" data-tower="pea">
               <span class="tower-portrait pea"></span><span class="tower-card-copy"><b>豌豆射手</b><small>稳定单体</small></span><span class="price"><i></i>60</span><kbd>1</kbd>
@@ -78,6 +77,12 @@
             </button>
             <button class="tower-card" data-tower="wind">
               <span class="tower-portrait wind"></span><span class="tower-card-copy"><b>风铃草</b><small>连锁闪电</small></span><span class="price"><i></i>120</span><kbd>5</kbd>
+            </button>
+            <button class="tower-card" data-tower="flame">
+              <span class="tower-portrait flame"></span><span class="tower-card-copy"><b>火焰花</b><small>灼烧爆破</small></span><span class="price"><i></i>130</span><kbd>6</kbd>
+            </button>
+            <button class="tower-card" data-tower="crystal">
+              <span class="tower-portrait crystal"></span><span class="tower-card-copy"><b>水晶兰</b><small>超远狙击</small></span><span class="price"><i></i>150</span><kbd>7</kbd>
             </button>
           </div>
         </section>
@@ -103,8 +108,8 @@
       </aside>
     </main>
 
-    <footer class="footer"><span>全部画面与音效均由代码生成</span><span>守住 20 波，迎来丰收节。</span></footer>
+    <footer class="footer"><span>守住 20 波，迎接丰收节。</span></footer>
   </div>
-  <script src="game.js?v=20261130b"></script>
+  <script src="game.js?v=20261130c"></script>
 </body>
 </html>
